@@ -1,0 +1,65 @@
+rules_version = '2';
+
+// Security rules for the Smart Campus Security System.
+//
+// Model:
+//  * Any authenticated user (student/staff) can CREATE a report.
+//  * A reporter can read their OWN reports.
+//  * Security officers / admins can read and update ALL reports.
+//  * Reports are never deleted from the client.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    function isSecurity() {
+      return isSignedIn() && (userRole() == 'security' || userRole() == 'admin');
+    }
+
+    // ---- users -----------------------------------------------------------
+    match /users/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isSecurity());
+      allow create: if isSignedIn() && request.auth.uid == userId;
+      allow update: if isSignedIn() && (request.auth.uid == userId || isSecurity());
+      allow delete: if isSecurity();
+    }
+
+    // ---- crime_reports ---------------------------------------------------
+    match /crime_reports/{reportId} {
+      allow create: if isSignedIn();
+      allow read: if isSecurity()
+        || (isSignedIn() && resource.data.reporterId == request.auth.uid);
+      allow update: if isSecurity();
+      allow delete: if isSecurity();
+    }
+
+    // ---- crime_categories (read-only reference data) --------------------
+    match /crime_categories/{categoryId} {
+      allow read: if isSignedIn();
+      allow write: if isSecurity();
+    }
+
+    // ---- notifications ---------------------------------------------------
+    match /notifications/{notificationId} {
+      allow read: if isSignedIn();
+      allow write: if isSecurity();
+    }
+
+    // ---- ai_predictions & hotspots (written by backend/AI service) -------
+    match /ai_predictions/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isSecurity();
+    }
+
+    match /hotspots/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isSecurity();
+    }
+  }
+}

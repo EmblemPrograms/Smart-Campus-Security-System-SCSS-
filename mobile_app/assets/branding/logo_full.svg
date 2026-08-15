@@ -1,0 +1,8 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1024" height="1024" rx="220" fill="#1B4D3E"/>
+  <!-- Security shield -->
+  <path d="M512,288 L300,360 L300,556 C300,664 396,724 512,752 C628,724 724,664 724,556 L724,360 Z" fill="#FFFFFF"/>
+  <!-- Location pin (reporting / GPS) -->
+  <path d="M512,398 C474,398 444,428 444,466 C444,510 512,600 512,600 C512,600 580,510 580,466 C580,428 550,398 512,398 Z" fill="#1B4D3E"/>
+  <circle cx="512" cy="464" r="26" fill="#FFFFFF"/>
+</svg>

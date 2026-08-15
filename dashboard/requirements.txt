@@ -1,0 +1,11 @@
+# Unpinned floors so pip resolves wheels compatible with the installed
+# Python (incl. 3.14). Bump as needed.
+streamlit>=1.39
+plotly>=5.24
+pandas>=2.2.3
+numpy>=2.1
+pydeck>=0.9
+firebase-admin>=6.6
+requests>=2.31
+folium>=0.17
+streamlit-folium>=0.22

@@ -1,0 +1,14 @@
+# One-click deploy of the SCSS AI service to Render (free tier).
+# In Render: New → Blueprint → point at this repo. The model is trained at
+# build time from dataset.csv, so no model.pkl needs to be committed.
+services:
+  - type: web
+    name: scss-ai
+    runtime: python
+    plan: free
+    buildCommand: "pip install -r requirements.txt && python train_model.py"
+    startCommand: "gunicorn app:app --bind 0.0.0.0:$PORT"
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
