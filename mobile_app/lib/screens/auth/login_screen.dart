@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 
 import '../../providers/auth_provider.dart';
 import '../../utils/app_icons.dart';
 import '../../utils/constants.dart';
+import '../../utils/palette.dart';
 import '../../utils/validators.dart';
+import '../../widgets/motion.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -45,131 +48,107 @@ class _LoginScreenState extends State<LoginScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 440),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    Image.asset(
-                      'assets/images/logo.png',
-                      width: 96,
-                      height: 96,
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      AppConfig.appName,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context)
-                          .textTheme
-                          .headlineMedium
-                          ?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1,
-                          ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      AppConfig.appTagline,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            color: scheme.primary,
-                            fontWeight: FontWeight.w600,
-                          ),
-                    ),
-                    Text(
-                      AppConfig.institution,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                    ),
-                    const SizedBox(height: 36),
-                    TextFormField(
-                      controller: _email,
-                      keyboardType: TextInputType.emailAddress,
-                      textInputAction: TextInputAction.next,
-                      decoration: const InputDecoration(
-                        labelText: 'Email',
-                        prefixIcon: Icon(AppIcons.email),
-                      ),
-                      validator: Validators.email,
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _password,
-                      obscureText: _obscure,
-                      textInputAction: TextInputAction.done,
-                      onFieldSubmitted: (_) => _submit(),
-                      decoration: InputDecoration(
-                        labelText: 'Password',
-                        prefixIcon: const Icon(AppIcons.password),
-                        suffixIcon: IconButton(
-                          icon: Icon(_obscure
-                              ? AppIcons.eyeShow
-                              : AppIcons.eyeHide),
-                          onPressed: () => setState(() => _obscure = !_obscure),
-                        ),
-                      ),
-                      validator: Validators.password,
-                    ),
-                    const SizedBox(height: 24),
-                    FilledButton(
-                      onPressed: auth.isBusy ? null : _submit,
-                      child: auth.isBusy
-                          ? const SizedBox(
-                              height: 22,
-                              width: 22,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Text('Sign In'),
-                    ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      alignment: WrapAlignment.center,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: <Widget>[
-                        const Text("Don't have an account?"),
-                        TextButton(
-                          onPressed: auth.isBusy
-                              ? null
-                              : () => Navigator.of(context).push(
-                                    MaterialPageRoute<void>(
-                                      builder: (_) => const RegisterScreen(),
-                                    ),
-                                  ),
-                          child: const Text('Register'),
-                        ),
-                      ],
-                    ),
-                    if (!AppConfig.useFirebase)
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 460),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  const SizedBox(height: 12),
+                  Row(
+                    children: <Widget>[
                       Container(
-                        margin: const EdgeInsets.only(top: 8),
-                        padding: const EdgeInsets.all(12),
+                        padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: scheme.secondaryContainer.withValues(alpha: 0.5),
-                          borderRadius: BorderRadius.circular(12),
+                          gradient: Palette.greenGradient,
+                          borderRadius: BorderRadius.circular(16),
                         ),
-                        child: Row(
-                          children: <Widget>[
-                            Icon(AppIcons.info,
-                                size: 18, color: scheme.onSecondaryContainer),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                'Demo mode: any email and password will sign you in.',
-                                style: Theme.of(context).textTheme.bodySmall,
-                              ),
-                            ),
-                          ],
-                        ),
+                        child: Image.asset('assets/images/logo_foreground.png',
+                            width: 30, height: 30),
                       ),
-                  ],
-                ),
+                      const SizedBox(width: 12),
+                      Text(
+                        AppConfig.appName,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 1,
+                            ),
+                      ),
+                    ],
+                  ).animate().fadeIn(duration: 400.ms).slideX(begin: -0.1),
+                  const SizedBox(height: 40),
+                  Text(
+                    'Welcome\nback 👋',
+                    style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                          fontSize: 42,
+                          height: 1.0,
+                        ),
+                  ).animate().fadeIn(delay: 100.ms, duration: 450.ms).slideY(begin: 0.15),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Sign in to keep ${AppConfig.institution} safe.',
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                  ).animate().fadeIn(delay: 180.ms, duration: 450.ms),
+                  const SizedBox(height: 34),
+                  TextFormField(
+                    controller: _email,
+                    keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.next,
+                    decoration: const InputDecoration(
+                      labelText: 'Email',
+                      prefixIcon: Icon(AppIcons.email),
+                    ),
+                    validator: Validators.email,
+                  ).animate().fadeIn(delay: 240.ms).slideY(begin: 0.2),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _password,
+                    obscureText: _obscure,
+                    textInputAction: TextInputAction.done,
+                    onFieldSubmitted: (_) => _submit(),
+                    decoration: InputDecoration(
+                      labelText: 'Password',
+                      prefixIcon: const Icon(AppIcons.password),
+                      suffixIcon: IconButton(
+                        icon: Icon(_obscure ? AppIcons.eyeShow : AppIcons.eyeHide),
+                        onPressed: () => setState(() => _obscure = !_obscure),
+                      ),
+                    ),
+                    validator: Validators.password,
+                  ).animate().fadeIn(delay: 300.ms).slideY(begin: 0.2),
+                  const SizedBox(height: 28),
+                  PopButton(
+                    label: 'Sign In',
+                    icon: Icons.arrow_forward_rounded,
+                    loading: auth.isBusy,
+                    onPressed: auth.isBusy ? null : _submit,
+                  ).animate().fadeIn(delay: 380.ms).slideY(begin: 0.3),
+                  const SizedBox(height: 16),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: <Widget>[
+                      Text("Don't have an account?",
+                          style: TextStyle(color: scheme.onSurfaceVariant)),
+                      TextButton(
+                        onPressed: auth.isBusy
+                            ? null
+                            : () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => const RegisterScreen(),
+                                  ),
+                                ),
+                        child: const Text('Sign up',
+                            style: TextStyle(fontWeight: FontWeight.w700)),
+                      ),
+                    ],
+                  ).animate().fadeIn(delay: 440.ms),
+                ],
               ),
             ),
           ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 
 import '../../providers/auth_provider.dart';
@@ -41,7 +42,10 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
                       builder: (_) => ReportDetailScreen(report: report),
                     ),
                   ),
-                );
+                )
+                    .animate()
+                    .fadeIn(duration: 350.ms, delay: (index * 60).ms)
+                    .slideY(begin: 0.15, curve: Curves.easeOutCubic);
               },
             ),
     );

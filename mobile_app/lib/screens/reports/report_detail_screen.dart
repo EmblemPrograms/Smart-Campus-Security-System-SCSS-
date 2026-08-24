@@ -1,11 +1,13 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../models/crime_report.dart';
 import '../../utils/app_icons.dart';
 import '../../utils/constants.dart';
 import '../../utils/formatters.dart';
+import '../../utils/palette.dart';
 import '../../widgets/map_preview.dart';
 import '../../widgets/status_badge.dart';
 import '../media/video_player_screen.dart';
@@ -25,12 +27,21 @@ class ReportDetailScreen extends StatelessWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              CircleAvatar(
-                radius: 24,
-                backgroundColor: scheme.primaryContainer,
-                child: Icon(CrimeCategories.iconFor(report.category),
-                    color: scheme.onPrimaryContainer),
-              ),
+              Builder(builder: (BuildContext context) {
+                final Color accent = report.isEmergency
+                    ? Palette.danger
+                    : Palette.forCategory(report.category);
+                return Container(
+                  height: 52,
+                  width: 52,
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Icon(CrimeCategories.iconFor(report.category),
+                      color: accent),
+                );
+              }),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -143,7 +154,10 @@ class ReportDetailScreen extends StatelessWidget {
                 child: Text(report.officerComment!),
               ),
             ),
-        ],
+        ].animate(interval: 55.ms).fadeIn(duration: 320.ms).slideY(
+              begin: 0.12,
+              curve: Curves.easeOutCubic,
+            ),
       ),
     );
   }

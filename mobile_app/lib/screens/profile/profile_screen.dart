@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/app_user.dart';
@@ -244,7 +245,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           : const Icon(AppIcons.save),
                       label: const Text('Save Changes'),
                     ),
-                  ],
+                  ]
+                      .animate(interval: 55.ms)
+                      .fadeIn(duration: 320.ms)
+                      .slideY(begin: 0.1, curve: Curves.easeOutCubic),
                 ),
               ),
             ),

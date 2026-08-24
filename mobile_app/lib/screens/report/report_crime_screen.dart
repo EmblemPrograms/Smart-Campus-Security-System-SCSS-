@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 
 import '../../providers/auth_provider.dart';
@@ -334,7 +335,10 @@ class _ReportCrimeScreenState extends State<ReportCrimeScreen> {
                       reports.isSubmitting ? 'Submitting…' : 'Submit Report'),
                 ),
                 const SizedBox(height: 8),
-              ],
+              ]
+                  .animate(interval: 45.ms)
+                  .fadeIn(duration: 300.ms)
+                  .slideY(begin: 0.08, curve: Curves.easeOutCubic),
             ),
           ),
         ),

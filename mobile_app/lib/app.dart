@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 
 import 'providers/auth_provider.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/home/home_screen.dart';
 import 'utils/constants.dart';
+import 'utils/palette.dart';
 import 'utils/theme.dart';
 
 /// Global messenger key so background services (e.g. incoming push messages)
@@ -55,16 +57,25 @@ class _SplashScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Image.asset('assets/images/logo.png', width: 88, height: 88),
-            const SizedBox(height: 20),
+            Image.asset('assets/images/logo.png', width: 96, height: 96)
+                .animate()
+                .scale(
+                  begin: const Offset(0.7, 0.7),
+                  duration: 500.ms,
+                  curve: Curves.easeOutBack,
+                )
+                .fadeIn(duration: 400.ms)
+                .then()
+                .shimmer(duration: 1100.ms, color: Palette.lime),
+            const SizedBox(height: 22),
             Text(
               AppConfig.appName,
               style: Theme.of(context)
                   .textTheme
-                  .titleLarge
-                  ?.copyWith(fontWeight: FontWeight.bold, letterSpacing: 1),
-            ),
-            const SizedBox(height: 24),
+                  .headlineSmall
+                  ?.copyWith(fontWeight: FontWeight.w800, letterSpacing: 2),
+            ).animate().fadeIn(delay: 250.ms, duration: 400.ms),
+            const SizedBox(height: 26),
             const SizedBox(
               height: 26,
               width: 26,

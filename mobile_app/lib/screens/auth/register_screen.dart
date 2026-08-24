@@ -6,6 +6,7 @@ import '../../models/app_user.dart';
 import '../../providers/auth_provider.dart';
 import '../../utils/app_icons.dart';
 import '../../utils/validators.dart';
+import '../../widgets/motion.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -155,15 +156,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       validator: Validators.password,
                     ),
                     const SizedBox(height: 24),
-                    FilledButton(
+                    PopButton(
+                      label: 'Create Account',
+                      icon: Icons.arrow_forward_rounded,
+                      loading: auth.isBusy,
                       onPressed: auth.isBusy ? null : _submit,
-                      child: auth.isBusy
-                          ? const SizedBox(
-                              height: 22,
-                              width: 22,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Text('Create Account'),
                     ),
                   ],
                 ),

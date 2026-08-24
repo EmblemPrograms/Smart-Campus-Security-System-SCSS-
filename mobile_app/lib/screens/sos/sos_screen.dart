@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 
 import '../../providers/auth_provider.dart';
@@ -82,9 +83,28 @@ class _SosScreenState extends State<SosScreen> {
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 40),
-              GestureDetector(
-                onLongPress: _sending ? null : _triggerSos,
-                child: AnimatedContainer(
+              SizedBox(
+                height: 260,
+                width: 260,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: <Widget>[
+                    if (!_sent && !_sending)
+                      Container(
+                        height: 220,
+                        width: 220,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: AppTheme.danger.withValues(alpha: 0.25),
+                        ),
+                      )
+                          .animate(
+                              onPlay: (AnimationController c) => c.repeat())
+                          .scaleXY(begin: 0.85, end: 1.35, duration: 1500.ms)
+                          .fadeOut(duration: 1500.ms),
+                    GestureDetector(
+                      onLongPress: _sending ? null : _triggerSos,
+                      child: AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
                   height: 220,
                   width: 220,
@@ -122,7 +142,16 @@ class _SosScreenState extends State<SosScreen> {
                           ),
                   ),
                 ),
-              ),
+                    ),
+                  ],
+                ),
+              )
+                  .animate()
+                  .scale(
+                    begin: const Offset(0.85, 0.85),
+                    duration: 450.ms,
+                    curve: Curves.easeOutBack,
+                  ),
               const SizedBox(height: 40),
               if (_locationText != null)
                 Row(

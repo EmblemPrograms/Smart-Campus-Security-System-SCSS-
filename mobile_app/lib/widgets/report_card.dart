@@ -4,6 +4,7 @@ import '../models/crime_report.dart';
 import '../utils/app_icons.dart';
 import '../utils/constants.dart';
 import '../utils/formatters.dart';
+import '../utils/palette.dart';
 import 'map_preview.dart';
 import 'status_badge.dart';
 
@@ -28,15 +29,24 @@ class ReportCard extends StatelessWidget {
             children: <Widget>[
               Row(
                 children: <Widget>[
-                  CircleAvatar(
-                    radius: 20,
-                    backgroundColor: scheme.primaryContainer,
-                    child: Icon(
-                      CrimeCategories.iconFor(report.category),
-                      color: scheme.onPrimaryContainer,
-                      size: 20,
-                    ),
-                  ),
+                  Builder(builder: (BuildContext context) {
+                    final Color accent = report.isEmergency
+                        ? Palette.danger
+                        : Palette.forCategory(report.category);
+                    return Container(
+                      height: 44,
+                      width: 44,
+                      decoration: BoxDecoration(
+                        color: accent.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Icon(
+                        CrimeCategories.iconFor(report.category),
+                        color: accent,
+                        size: 22,
+                      ),
+                    );
+                  }),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(

@@ -1,4 +1,4 @@
-// Smoke tests for the Campus SecureReport app.
+// Smoke tests for the SCSS app.
 //
 // Run with: flutter test
 
@@ -33,28 +33,36 @@ Widget _wrapWithProviders() {
   );
 }
 
+/// Pump several discrete frames. Avoids pumpAndSettle (home has looping
+/// animations) and flushes flutter_animate's one-shot restart timers.
+Future<void> _settleFrames(WidgetTester tester, {int frames = 8}) async {
+  for (int i = 0; i < frames; i++) {
+    await tester.pump(const Duration(milliseconds: 150));
+  }
+}
+
 void main() {
   testWidgets('App boots to the login screen', (WidgetTester tester) async {
     await tester.pumpWidget(_wrapWithProviders());
-    await tester.pumpAndSettle();
+    await _settleFrames(tester);
 
     expect(find.text('Sign In'), findsOneWidget);
-    expect(find.text('Register'), findsOneWidget);
+    expect(find.text('Sign up'), findsOneWidget);
   });
 
   testWidgets('Demo sign-in navigates to the home screen',
       (WidgetTester tester) async {
     await tester.pumpWidget(_wrapWithProviders());
-    await tester.pumpAndSettle();
+    await _settleFrames(tester);
 
     await tester.enterText(
         find.widgetWithText(TextFormField, 'Email'), 'student@fedpolyede.edu.ng');
     await tester.enterText(
         find.widgetWithText(TextFormField, 'Password'), 'password');
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign In'));
-    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sign In'));
+    await _settleFrames(tester);
 
-    expect(find.textContaining('Hello,'), findsOneWidget);
-    expect(find.text('Report an Incident'), findsOneWidget);
+    expect(find.textContaining('Hey'), findsOneWidget);
+    expect(find.textContaining('Report an'), findsOneWidget);
   });
 }

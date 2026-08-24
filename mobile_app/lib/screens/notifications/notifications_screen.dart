@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/app_notification.dart';
@@ -99,7 +100,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       ],
                     ),
                   ),
-                );
+                )
+                    .animate()
+                    .fadeIn(duration: 350.ms, delay: (index * 60).ms)
+                    .slideX(begin: 0.15, curve: Curves.easeOutCubic);
               },
             ),
     );

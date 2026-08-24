@@ -1,9 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../utils/constants.dart';
+import '../../utils/palette.dart';
 
 class SafetyTipsScreen extends StatelessWidget {
   const SafetyTipsScreen({super.key});
+
+  static const List<Color> _accents = <Color>[
+    Palette.violet,
+    Palette.teal,
+    Palette.amber,
+    Palette.sky,
+    Palette.coral,
+    Palette.greenBright,
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -16,16 +27,24 @@ class SafetyTipsScreen extends StatelessWidget {
         separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (BuildContext context, int index) {
           final (String, String) tip = SafetyTips.tips[index];
+          final Color accent = _accents[index % _accents.length];
           return Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  CircleAvatar(
-                    backgroundColor: scheme.primaryContainer,
-                    foregroundColor: scheme.onPrimaryContainer,
-                    child: Text('${index + 1}'),
+                  Container(
+                    height: 44,
+                    width: 44,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: accent.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Text('${index + 1}',
+                        style: TextStyle(
+                            color: accent, fontWeight: FontWeight.w800)),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -52,7 +71,10 @@ class SafetyTipsScreen extends StatelessWidget {
                 ],
               ),
             ),
-          );
+          )
+              .animate()
+              .fadeIn(duration: 350.ms, delay: (index * 70).ms)
+              .slideY(begin: 0.2, curve: Curves.easeOutCubic);
         },
       ),
     );
