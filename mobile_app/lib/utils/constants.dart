@@ -19,8 +19,12 @@ class AppConfig {
   /// (AndroidManifest.xml / AppDelegate) and, if needed, here.
   static const String googleMapsApiKey = 'YOUR_GOOGLE_MAPS_API_KEY';
 
-  /// Base URL of the Python Flask AI microservice.
-  static const String aiServiceBaseUrl = 'http://10.0.2.2:5000';
+  /// Base URL of the Python Flask AI microservice (deployed on Render).
+  static const String aiServiceBaseUrl = 'https://scss-ai.onrender.com';
+
+  /// Optional shared secret for the SOS `/alert` relay. Leave empty unless you
+  /// set an `ALERT_TOKEN` env var on the Render service (then match it here).
+  static const String alertToken = '';
 
   /// Cloudinary media storage (photo/video evidence). Used instead of Firebase
   /// Storage so the app runs on Firebase's free Spark plan.

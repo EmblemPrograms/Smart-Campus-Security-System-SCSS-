@@ -11,10 +11,26 @@ class PushService {
   static final PushService instance = PushService._();
 
   static const String broadcastTopic = 'broadcasts';
+  static const String securityTopic = 'security_alerts';
 
   // Lazy so merely referencing PushService.instance never touches Firebase
   // (e.g. in widget tests where Firebase is not initialised).
   FirebaseMessaging get _messaging => FirebaseMessaging.instance;
+
+  /// Subscribe security officers/admins to the emergency alert topic so SOS
+  /// relays reach their phones.
+  Future<void> subscribeToSecurityAlerts() async {
+    try {
+      await _messaging.subscribeToTopic(securityTopic);
+    } catch (_) {}
+  }
+
+  /// Ensure a student/staff device is NOT on the officer topic.
+  Future<void> unsubscribeFromSecurityAlerts() async {
+    try {
+      await _messaging.unsubscribeFromTopic(securityTopic);
+    } catch (_) {}
+  }
 
   /// Request permission, set foreground options and subscribe to the broadcast
   /// topic. Safe to call once at startup. No-ops gracefully on failure.

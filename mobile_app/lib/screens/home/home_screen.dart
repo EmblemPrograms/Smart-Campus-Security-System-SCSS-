@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 
+import '../../models/app_user.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/notification_provider.dart';
 import '../../services/push_service.dart';
@@ -28,10 +29,19 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    final String uid = context.read<AuthProvider>().user?.uid ?? 'demo';
+    final AppUser? user = context.read<AuthProvider>().user;
+    final String uid = user?.uid ?? 'demo';
     context.read<NotificationProvider>().bind(uid);
     if (AppConfig.useFirebase) {
       PushService.instance.saveToken(uid);
+      // On-duty officers get real-time SOS pushes via the security topic.
+      final bool isOfficer =
+          user?.role == UserRole.security || user?.role == UserRole.admin;
+      if (isOfficer) {
+        PushService.instance.subscribeToSecurityAlerts();
+      } else {
+        PushService.instance.unsubscribeFromSecurityAlerts();
+      }
     }
   }
 

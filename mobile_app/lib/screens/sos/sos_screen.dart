@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 
+import '../../models/crime_report.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/report_provider.dart';
+import '../../services/alert_service.dart';
 import '../../services/location_service.dart';
 import '../../utils/app_icons.dart';
 import '../../utils/theme.dart';
@@ -36,7 +40,7 @@ class _SosScreenState extends State<SosScreen> {
         ? 'SOS · ${loc.address}'
         : 'SOS · live location';
 
-    await reports.submit(
+    final CrimeReport? saved = await reports.submit(
       category: 'Medical Emergency',
       description:
           'EMERGENCY SOS raised from the mobile app. Immediate assistance requested.',
@@ -48,6 +52,19 @@ class _SosScreenState extends State<SosScreen> {
       longitude: loc.longitude,
       locationLabel: label,
     );
+
+    // Relay a real-time push to on-duty officers (best-effort, non-blocking).
+    final String who = auth.user?.fullName ?? 'A student';
+    final String where = (loc.address ?? '').isNotEmpty
+        ? loc.address!
+        : (loc.isSuccess
+            ? '${loc.latitude!.toStringAsFixed(5)}, ${loc.longitude!.toStringAsFixed(5)}'
+            : 'location unavailable');
+    unawaited(AlertService().raiseSos(
+      body: '$who raised an SOS at $where. Immediate assistance needed.',
+      reportId: saved?.id,
+      location: where,
+    ));
 
     if (!mounted) return;
     setState(() {

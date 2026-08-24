@@ -49,7 +49,7 @@ class AiService {
             headers: <String, String>{'Content-Type': 'application/json'},
             body: jsonEncode(<String, String>{'description': text}),
           )
-          .timeout(const Duration(seconds: 6));
+          .timeout(const Duration(seconds: 15));
 
       if (res.statusCode == 200) {
         final Map<String, dynamic> data =
