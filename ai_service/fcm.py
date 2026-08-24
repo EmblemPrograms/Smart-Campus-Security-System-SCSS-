@@ -56,7 +56,6 @@ def send_to_topic(
             notification=messaging.AndroidNotification(
                 sound="default",
                 default_sound=True,
-                channel_id="scss_alerts",
             ),
         ),
     )
