@@ -11,7 +11,6 @@ import '../../services/location_service.dart';
 import '../../services/media_service.dart';
 import '../../utils/app_icons.dart';
 import '../../utils/constants.dart';
-import '../camera/camera_capture_screen.dart';
 import '../../utils/formatters.dart';
 import '../../utils/validators.dart';
 import '../../widgets/map_preview.dart';
@@ -83,7 +82,7 @@ class _ReportCrimeScreenState extends State<ReportCrimeScreen> {
   }
 
   Future<void> _addPhoto() async {
-    final File? file = await CameraCaptureScreen.capture(context);
+    final File? file = await _media.pickImage(fromCamera: true);
     if (file != null && mounted) setState(() => _photos.add(file));
   }
 

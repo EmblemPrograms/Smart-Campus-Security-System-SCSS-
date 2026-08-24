@@ -11,7 +11,6 @@ import '../../services/cloudinary_service.dart';
 import '../../services/media_service.dart';
 import '../../utils/app_icons.dart';
 import '../../utils/validators.dart';
-import '../camera/camera_capture_screen.dart';
 
 /// View and edit the signed-in user's profile: photo, name and phone.
 class ProfileScreen extends StatefulWidget {
@@ -68,9 +67,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
     if (choice == null || !mounted) return;
 
-    final File? file = choice == ImageSourceChoice.camera
-        ? await CameraCaptureScreen.capture(context)
-        : await _media.pickImage(fromCamera: false);
+    final File? file =
+        await _media.pickImage(fromCamera: choice == ImageSourceChoice.camera);
     if (file == null || !mounted) return;
 
     setState(() => _uploading = true);
