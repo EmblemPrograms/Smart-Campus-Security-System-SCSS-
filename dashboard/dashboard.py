@@ -11,7 +11,12 @@ synthetic data so you can explore the UI immediately.
 
 from __future__ import annotations
 
+import base64
+import hashlib
+import hmac
+import json
 import os
+import time
 
 import folium
 import pandas as pd
@@ -78,6 +83,7 @@ CSS = """
   background: linear-gradient(120deg,#0F3A2C,#2E7D5B);
   color:#fff; padding:22px 26px; border-radius:20px; margin-bottom:20px;
   display:flex; align-items:center; justify-content:space-between;
+  flex-wrap:wrap; gap:12px;
   box-shadow:0 8px 24px rgba(15,58,44,.18);
 }
 .hero h1 { margin:0; font-size:26px; font-weight:800; letter-spacing:.5px; }
@@ -101,6 +107,23 @@ CSS = """
 .card { border:1px solid #E6EAE8; border-radius:18px; padding:18px; background:#fff; }
 .note { border-left:4px solid var(--brand2); background:#F3F6F4; padding:12px 16px;
   border-radius:10px; }
+
+/* ---- Mobile / small-screen responsiveness ---- */
+@media (max-width: 640px) {
+  /* stack every st.columns() row full-width instead of cramming side-by-side */
+  div[data-testid="stHorizontalBlock"] { flex-wrap:wrap !important; gap:12px !important; }
+  div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
+    flex:1 1 100% !important; width:100% !important; min-width:100% !important;
+  }
+  .block-container { padding-left:.7rem; padding-right:.7rem; }
+  .hero { flex-direction:column; align-items:flex-start; padding:18px 18px; }
+  .hero h1 { font-size:21px; }
+  .hero p  { font-size:13px; }
+  .kpi { padding:14px 14px 12px; }
+  .kpi .val { font-size:26px; }
+  /* let wide tables/charts scroll instead of overflowing the viewport */
+  div[data-testid="stDataFrame"], div[data-testid="stPlotlyChart"] { overflow-x:auto; }
+}
 </style>
 """
 
@@ -205,9 +228,71 @@ def _kpi_row(items: list[tuple[str, object, str, str]]) -> None:
 # ---------------------------------------------------------------------------
 # Login (Firebase Auth — sign in with the mobile-app account)
 # ---------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
+# Session persistence: keep the user signed in for 10 minutes across page
+# reloads by storing a short, HMAC-signed token in the URL query string.
+# ---------------------------------------------------------------------------
+SESSION_TTL = 600  # seconds (10 minutes)
+
+
+def _session_secret() -> bytes:
+    secret = None
+    try:
+        secret = st.secrets.get("dashboard_password")  # stable per deployment
+    except Exception:
+        secret = None
+    secret = secret or auth.web_api_key() or "scss-session-secret"
+    return str(secret).encode("utf-8")
+
+
+def _make_session_token(user: dict) -> str:
+    payload = {
+        "uid": user["uid"],
+        "role": user["role"],
+        "name": user.get("name", ""),
+        "exp": int(time.time()) + SESSION_TTL,
+    }
+    raw = base64.urlsafe_b64encode(json.dumps(payload).encode()).decode()
+    sig = hmac.new(_session_secret(), raw.encode(), hashlib.sha256).hexdigest()[:24]
+    return f"{raw}.{sig}"
+
+
+def _read_session_token(tok: str) -> dict | None:
+    try:
+        raw, sig = tok.split(".", 1)
+        expected = hmac.new(_session_secret(), raw.encode(), hashlib.sha256).hexdigest()[:24]
+        if not hmac.compare_digest(sig, expected):
+            return None
+        payload = json.loads(base64.urlsafe_b64decode(raw.encode()).decode())
+        if int(payload.get("exp", 0)) < int(time.time()):
+            return None  # expired
+        return {"uid": payload["uid"], "role": payload["role"],
+                "name": payload.get("name", "")}
+    except Exception:
+        return None
+
+
+def _clear_session_token() -> None:
+    try:
+        if "s" in st.query_params:
+            del st.query_params["s"]
+    except Exception:
+        pass
+
+
 def _login() -> dict | None:
     if st.session_state.get("user"):
         return st.session_state["user"]
+
+    # Restore a still-valid session from the signed token in the URL so a page
+    # refresh within 10 minutes does not force the user to sign in again.
+    tok = st.query_params.get("s")
+    if tok:
+        restored = _read_session_token(tok)
+        if restored:
+            st.session_state["user"] = restored
+            return restored
+        _clear_session_token()  # expired or tampered
 
     _, mid, _ = st.columns([1, 1.4, 1])
     with mid:
@@ -244,6 +329,8 @@ def _login() -> dict | None:
                 "role": role,
                 "name": profile.get("fullName") or email,
             }
+            # persist the session for 10 minutes across page reloads
+            st.query_params["s"] = _make_session_token(st.session_state["user"])
             st.rerun()
 
         with st.expander("🔑 Forgot password?"):
@@ -314,6 +401,7 @@ def main() -> None:
             "🔒 Sign out", use_container_width=True
         ):
             st.session_state.pop("user", None)
+            _clear_session_token()
             st.rerun()
         st.divider()
         if live:
